@@ -26,6 +26,8 @@ setup(
             'ur5e_pose_exe = ur5e_robot_controller.ur5e_pose:main',
             "ur5e_pose_sequence_exe = ur5e_robot_controller.ur5e_pose_sequence:main",
             'handshake_executor = ur5e_robot_controller.handshake_executor:main',
+            "ur5e_pose_sequence_moveit_exe = ur5e_robot_controller.ur5e_pose_sequence_moveit:main",
+            "ur5e_test_scene_exe = ur5e_robot_controller.ur5e_test_scene:main",
         ],
     },
 )

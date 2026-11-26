@@ -7,7 +7,7 @@ before working with both PCs in the [classroom](2_UR5e_Classroom_Architecture.md
 ## Define your social movement
 
 Copy `handshake.yaml` from [the example motions](../src/social_robot_behaviors/motions/)
-to `src/social_robot_behaviors/motions/<motion_name>.yaml`. Use a lowercase name
+and paste it with a new name to `src/social_robot_behaviors/motions/<motion_name>.yaml`. Use a lowercase name
 without spaces. ROS 2 looks up the filename using the requested motion name,
 without the `.yaml` extension.
 
@@ -42,9 +42,7 @@ steps:
 - `seed_from_joint_states: true` uses the current joint state as the starting point for inverse kinematics. When supplying `seed_joints`, give six joint angles in degrees.
 
 Add the intermediate and final poses under `steps`. Keep the start and end
-configurations safe and verify each step in simulation. Follow the local
-simulation guide to make the YAML available in your local install space. In the
-lab, copy it into the Teacher's install space using step 2 below.
+configurations safe.
 
 ## 1. Configure ROS 2 multicast
 
@@ -70,36 +68,43 @@ unset CYCLONEDDS_URI
 ### Teacher container
 
 Start the Humble container following the [Docker guide](Files/Docker/UB_Custom_Docker_container_ur5e.md).
-Check the host repository path in `docker-compose.yaml` and enable X11 on the
-Teacher host using that guide. Compose sets Cyclone DDS and classroom discovery.
+
+Check the host repository path in `docker-compose.yaml` and enable X11 on the Teacher host using that guide. 
+
+Compose sets Cyclone DDS and classroom discovery.
 Its Cyclone DDS XML selects the classroom interface `192.168.1.5`.
 
-After choosing the group, stop the ROS daemon and set the matching domain in
-each Teacher terminal you open for the session:
+All these requirements are done with:
 
 ```bash
-ros2 daemon stop
-export ROS_DOMAIN_ID=1  # replace 1 with the selected Student group
+cd ~/Desktop/UR5e_social_robotics/Documentation/Files/Docker
+xhost +local:root # Host Ubuntu to allow X11 for Docker
+chmod +x entrypoint_pc.sh
+docker compose up -d
 ```
 
-On the Student PC, reload with `source ~/.bashrc` and run `ros2 daemon stop`.
-On both PCs, check `ROS_DOMAIN_ID`, `ROS_LOCALHOST_ONLY` and
-`RMW_IMPLEMENTATION` before launching any nodes.
+Add in `.bashrc` the lines:
+
+```bash
+source /opt/ros/humble/setup.bash
+source /usr/share/colcon_argcomplete/hook/colcon-argcomplete.bash
+# Activate the venv-humble only if it is necessary
+#source ~/UR5e_social_robotics/.venv-humble/bin/activate
+if [ -f ~/UR5e_social_robotics/install/setup.bash ]; then
+    source ~/UR5e_social_robotics/install/setup.bash
+fi
+cd UR5e_social_robotics
+export ROS_DOMAIN_ID=1 # Use the group number you want to control ur5e
+export ROS_LOCALHOST_ONLY=0
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+```
 
 ## 2. Send `<motion_name>.yaml` to the Teacher PC
 
-On the Student PC, open:
+On the Student PC, open new terminal and execute
 
 ```bash
-nano ~/UR5e_social_robotics/Documentation/Files/Send_motion/send_social_motion.py
-```
-
-The default parameters are prepared for the laboratory. Check `PROFESSOR_IP`, `PROFESSOR_USER`, `LOCAL_FOLDER` and `REMOTE_FOLDER` before running it. `REMOTE_FOLDER` must point to the Teacher `install/social_robot_behaviors/share/social_robot_behaviors/motions/` directory.
-
-Run the copy tool:
-
-```bash
-cd ~/UR5e_social_robotics/Documentation/Files/Send_motion
+cd ~/Desktop/UR5e_social_robotics/Documentation/Files/Send_motion
 python3 send_social_motion.py
 ```
 
